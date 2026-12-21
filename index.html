@@ -453,3 +453,5 @@ function playIdaIntro(){
 }
 $('replayIntro').addEventListener('click',playIdaIntro);$('groupLogout').addEventListener('click',async()=>{if(!confirm('Gruppe abmelden? Der bisherige Fortschritt bleibt gespeichert.'))return;const btn=$('groupLogout');btn.disabled=true;btn.textContent='Abmelden …';try{save();await Promise.race([cloudQueue,new Promise(resolve=>setTimeout(resolve,3000))]);if(cloudClient)await Promise.race([cloudClient.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(resolve,2000))]);}catch(e){}try{localStorage.removeItem('ida-group-v2');localStorage.removeItem('ida-student-auth-v2');localStorage.removeItem('ida-intro-seen-v8');sessionStorage.removeItem('ida-intro-pending');}catch(e){}location.reload();});if(groupName){if(!startedAt)startedAt=new Date().toISOString();save();try{if(sessionStorage.getItem('ida-intro-pending')||!localStorage.getItem('ida-intro-seen-v8')){sessionStorage.removeItem('ida-intro-pending');localStorage.setItem('ida-intro-seen-v8','1');requestAnimationFrame(playIdaIntro);}}catch(e){}}
 </script></body></html>
+
+ 
