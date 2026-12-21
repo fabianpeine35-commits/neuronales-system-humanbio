@@ -220,10 +220,10 @@ main{max-width:1180px;padding-top:30px}
 // Die Reihenfolge in diesem Array bestimmt die Position der Silben, nicht die Spielreihenfolge.
 const STATIONS=[
  {name:'Aktionspotenzial',short:'Aktionspotenzial',word:'Depolarisation',aliases:['Depolarisierung'],syllable:'NEURO',color:'#ff7e9c',context:'Idas Hand zieht sich von der heißen Herdplatte zurück. Findet das Lösungswort aus dem Experiment.',x:215,y:164},
- {name:'Erregungsleitung',short:'Erregungsleitung',word:'Myelin',aliases:[],syllable:'PLAS',color:'#ffba68',context:'Wie werden Informationen durch Idas Nervensystem weitergeleitet? Gebt euer Lösungswort ein.',x:205,y:345},
- {name:'Arbeitsgedächtnis',short:'Arbeitsgedächtnis',word:'Wiederholung',aliases:[],syllable:'TI',color:'#ae87ff',context:'Ida versucht, sich die Informationen aus einem Podcast zu merken. Welches Lösungswort habt ihr ermittelt?',x:435,y:345},
- {name:'Motorik',short:'Motorik',word:'Koordination',aliases:[],syllable:'ZI',color:'#5ab2ff',context:'Ida lernt, ungewohnte Bewegungen zu steuern. Gebt das Lösungswort eures Versuchs ein.',x:425,y:164},
- {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#899b45',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
+ {name:'Erregungsleitung',short:'Erregungsleitung',word:'Myelin',aliases:[],syllable:'PLAS',color:'#C99F35',context:'Wie werden Informationen durch Idas Nervensystem weitergeleitet? Gebt euer Lösungswort ein.',x:205,y:345},
+ {name:'Arbeitsgedächtnis',short:'Arbeitsgedächtnis',word:'Wiederholung',aliases:[],syllable:'TI',color:'#ED6C59',context:'Ida versucht, sich die Informationen aus einem Podcast zu merken. Welches Lösungswort habt ihr ermittelt?',x:435,y:345},
+ {name:'Motorik',short:'Motorik',word:'Koordination',aliases:[],syllable:'ZI',color:'#4F85F6',context:'Ida lernt, ungewohnte Bewegungen zu steuern. Gebt das Lösungswort eures Versuchs ein.',x:425,y:164},
+ {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#9DA536',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
 ];
 let groupName='';try{groupName=localStorage.getItem('ida-group-v2')||'';}catch(e){}if(!["Gruppe Axon","Gruppe Axonhügel","Gruppe Dendriten","Gruppe Synapse","Gruppe Ranvier-Schnürringe","Gruppe test"].includes(groupName))groupName='';let KEY='ida-progress-v3-'+groupName;let startedAt=null,completedAt=null,attempts=0,stationTimes={};const FINAL=STATIONS.map(s=>s.syllable).join('');const $=id=>document.getElementById(id);const normalize=s=>s.trim().toLocaleLowerCase('de-DE').normalize('NFC');
 let unlocked=new Set(),finished=false,selected=0,pendingUnlock=null,regionBurst=null; const revealTimes=new Map(); const REVEAL_MS=6500; let diffusionMap=null;
@@ -270,9 +270,9 @@ function classifyRegion(r,g,b,x,y){
 function swapRegionColor(r,g,b,region){
  const hex=STATIONS[region].color.slice(1),target=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
  const lum=.2126*r+.7152*g+.0722*b,peak=Math.max(r,g,b),base=.2126*target[0]+.7152*target[1]+.0722*target[2];
- const shade=Math.max(.24,Math.min(1.12,(lum*.7+peak*.3)/Math.max(1,base*.7+Math.max(...target)*.3)));
+ const ratio=(lum*.7+peak*.3)/Math.max(1,base*.7+Math.max(...target)*.3);const shade=Math.max(.18,Math.min(1.18,Math.pow(ratio,1.35)));
  const highlight=Math.max(0,(Math.min(r,g,b)-155)/100)*.22;
- return target.map(v=>Math.round(Math.min(255,v*shade+(255-v)*highlight)));
+ return target.map(v=>Math.round(Math.max(0,Math.min(255,(base+(v-base)*1.18)*shade+(255-v)*highlight*.65))));
 }
 function prepareRegions(){
  if(!regionCtx||!maskCtx||!modelImage.naturalWidth||!modelImage.naturalHeight||originalPixels)return;
