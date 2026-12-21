@@ -289,7 +289,7 @@ function prepareRegions(){
  regionLabels=new Uint8Array(maskWidth*maskHeight);regionLabels.fill(255);
  const a=originalPixels.data;for(let p=0,j=0;p<a.length;p+=4,j++)if(a[p+3]){
   const region=classifyRegion(a[p],a[p+1],a[p+2],(j%maskWidth)/maskWidth,Math.floor(j/maskWidth)/maskHeight);regionLabels[j]=region;
-  {const rgb=swapRegionColor(a[p],a[p+1],a[p+2],region);a[p]=rgb[0];a[p+1]=rgb[1];a[p+2]=rgb[2];}
+  {const rgb=swapRegionColor(a[p],a[p+1],a[p+2],region);const x=j%maskWidth,y=Math.floor(j/maskWidth);let edge=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]]){for(let k=1;k<=4;k++){const dist=maskWidth*.012*k,xx=Math.round(x+dx*dist),yy=Math.round(y+dy*dist);if(xx<0||yy<0||xx>=maskWidth||yy>=maskHeight||a[(yy*maskWidth+xx)*4+3]<40){edge=Math.max(edge,1-(k-1)/4);break;}}}const shade=.94-.19*edge*edge;a[p]=Math.round(rgb[0]*shade);a[p+1]=Math.round(rgb[1]*shade);a[p+2]=Math.round(rgb[2]*shade);}
  }
  diffusionMap=new Float32Array(regionLabels.length);const maxima=[0,0,0,0,0];for(let j=0;j<regionLabels.length;j++){const i=regionLabels[j];if(i>4)continue;const x=(j%maskWidth)/maskWidth,y=Math.floor(j/maskWidth)/maskHeight;const dx=x-.5,dy=y-(i===4?.76:i===0||i===3?.28:.49);const d=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);const v=Math.max(0,d*(1+.23*Math.sin(angle*9+d*28)+.12*Math.sin(angle*17-d*35)));diffusionMap[j]=v;maxima[i]=Math.max(maxima[i],v);}for(let j=0;j<regionLabels.length;j++){const i=regionLabels[j];if(i<5)diffusionMap[j]/=maxima[i]||1;} renderedState=-1;paintRegions();plane.classList.add('regions-ready');draw();
  }catch(e){originalPixels=null;regionLabels=null;console.warn('Region rendering unavailable',e);}
