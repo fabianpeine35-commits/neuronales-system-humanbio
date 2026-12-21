@@ -219,9 +219,9 @@ main{max-width:1180px;padding-top:30px}
 // EXPERIMENTE: Hier die Test-Lösungswörter durch die endgültigen Wörter ersetzen.
 // Die Reihenfolge in diesem Array bestimmt die Position der Silben, nicht die Spielreihenfolge.
 const STATIONS=[
- {name:'Aktionspotenzial',short:'Aktionspotenzial',word:'Depolarisation',aliases:['Depolarisierung'],syllable:'NEURO',color:'#ff7e9c',context:'Idas Hand zieht sich von der heißen Herdplatte zurück. Findet das Lösungswort aus dem Experiment.',x:215,y:164},
+ {name:'Aktionspotenzial',short:'Aktionspotenzial',word:'Depolarisation',aliases:['Depolarisierung'],syllable:'NEURO',color:'#ED6C59',context:'Idas Hand zieht sich von der heißen Herdplatte zurück. Findet das Lösungswort aus dem Experiment.',x:215,y:164},
  {name:'Erregungsleitung',short:'Erregungsleitung',word:'Myelin',aliases:[],syllable:'PLAS',color:'#C99F35',context:'Wie werden Informationen durch Idas Nervensystem weitergeleitet? Gebt euer Lösungswort ein.',x:205,y:345},
- {name:'Arbeitsgedächtnis',short:'Arbeitsgedächtnis',word:'Wiederholung',aliases:[],syllable:'TI',color:'#ED6C59',context:'Ida versucht, sich die Informationen aus einem Podcast zu merken. Welches Lösungswort habt ihr ermittelt?',x:435,y:345},
+ {name:'Arbeitsgedächtnis',short:'Arbeitsgedächtnis',word:'Wiederholung',aliases:[],syllable:'TI',color:'#C45FF6',context:'Ida versucht, sich die Informationen aus einem Podcast zu merken. Welches Lösungswort habt ihr ermittelt?',x:435,y:345},
  {name:'Motorik',short:'Motorik',word:'Koordination',aliases:[],syllable:'ZI',color:'#4F85F6',context:'Ida lernt, ungewohnte Bewegungen zu steuern. Gebt das Lösungswort eures Versuchs ein.',x:425,y:164},
  {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#9DA536',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
 ];
@@ -270,9 +270,10 @@ function classifyRegion(r,g,b,x,y){
 function swapRegionColor(r,g,b,region){
  const hex=STATIONS[region].color.slice(1),target=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
  const lum=.2126*r+.7152*g+.0722*b,peak=Math.max(r,g,b),base=.2126*target[0]+.7152*target[1]+.0722*target[2];
- const ratio=(lum*.7+peak*.3)/Math.max(1,base*.7+Math.max(...target)*.3);const shade=Math.max(.18,Math.min(1.18,Math.pow(ratio,1.35)));
- const highlight=Math.max(0,(Math.min(r,g,b)-155)/100)*.22;
- return target.map(v=>Math.round(Math.max(0,Math.min(255,(base+(v-base)*1.18)*shade+(255-v)*highlight*.65))));
+ const ratio=(lum*.65+peak*.35)/Math.max(1,base*.65+Math.max(...target)*.35);
+ const shade=Math.max(.20,Math.min(1.16,Math.pow(ratio,1.32)));
+ const highlight=Math.max(0,(Math.min(r,g,b)-155)/100)*.14;
+ return target.map(v=>Math.round(Math.max(0,Math.min(255,(base+(v-base)*1.20)*shade+(255-v)*highlight))));
 }
 function prepareRegions(){
  if(!regionCtx||!maskCtx||!modelImage.naturalWidth||!modelImage.naturalHeight||originalPixels)return;
