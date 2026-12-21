@@ -268,15 +268,11 @@ function classifyRegion(r,g,b,x,y){
 }
 // Exchange the two palette hues without moving either anatomical field or changing its geometry.
 function swapRegionColor(r,g,b,region){
- let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return [r,g,b];
- let hue=max===r?60*((g-b)/d):max===g?60*((b-r)/d+2):60*((r-g)/d+4);
- if(region===4){
-  // Muted olive, matching the original region silhouette and retaining 3D shading.
-  if(hue<0)hue+=360;hue=72+(hue-150)*.35;max*=.90;d*=.73;min=Math.max(0,max-d);
- }else hue=(hue+([128,110,101,186][region])+360)%360;
- const k=hue/60,x=d*(1-Math.abs(k%2-1));let rr=0,gg=0,bb=0;
- if(k<1){rr=d;gg=x;}else if(k<2){rr=x;gg=d;}else if(k<3){gg=d;bb=x;}else if(k<4){gg=x;bb=d;}else if(k<5){rr=x;bb=d;}else{rr=d;bb=x;}
- return [Math.round(rr+min),Math.round(gg+min),Math.round(bb+min)];
+ const hex=STATIONS[region].color.slice(1),target=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+ const lum=.2126*r+.7152*g+.0722*b,peak=Math.max(r,g,b),base=.2126*target[0]+.7152*target[1]+.0722*target[2];
+ const shade=Math.max(.24,Math.min(1.12,(lum*.7+peak*.3)/Math.max(1,base*.7+Math.max(...target)*.3)));
+ const highlight=Math.max(0,(Math.min(r,g,b)-155)/100)*.22;
+ return target.map(v=>Math.round(Math.min(255,v*shade+(255-v)*highlight)));
 }
 function prepareRegions(){
  if(!regionCtx||!maskCtx||!modelImage.naturalWidth||!modelImage.naturalHeight||originalPixels)return;
@@ -437,23 +433,17 @@ const gate=$('groupGate');gate.addEventListener('cancel',e=>e.preventDefault());
 if(!groupName)gate.showModal();
 $('groupForm').addEventListener('submit',e=>{e.preventDefault();const choice=$('groupChoice').value;if(!["Gruppe Axon","Gruppe Axonhügel","Gruppe Dendriten","Gruppe Synapse","Gruppe Ranvier-Schnürringe","Gruppe test"].includes(choice))return;try{localStorage.setItem('ida-group-v2',choice);sessionStorage.setItem('ida-intro-pending','1');location.reload();}catch(e){groupName=choice;KEY='ida-progress-v3-'+choice;startedAt=new Date().toISOString();$('groupBadge').textContent=choice;gate.close();playIdaIntro();save();}});
 function playIdaIntro(){
- const intro=$('idaIntro'),stage=$('stage'),brain=intro.querySelector('.idaBrain'),portrait=intro.querySelector('.idaPortrait'),warp=intro.querySelector('.warp'),glow=intro.querySelector('.idaGlow'),caption=intro.querySelector('.idaCaption'),lines=[...warp.children],main=document.querySelector('main');
+ const intro=$('idaIntro'),brain=intro.querySelector('.idaBrain'),portrait=intro.querySelector('.idaPortrait'),warp=intro.querySelector('.warp'),glow=intro.querySelector('.idaGlow'),caption=intro.querySelector('.idaCaption'),main=document.querySelector('main');
  if(!intro.hidden)return;
- const rect=modelImage.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,size=Math.min(vw*.88,vh*.67,535),dx=rect.left+rect.width/2-vw/2,dy=rect.top+rect.height/2-vh/2;
- brain.style.width=size+'px';brain.style.height=size+'px';brain.style.left='50%';brain.style.top='50%';brain.style.transform='translate(-50%,-50%) scale(.08)';brain.style.opacity='0';portrait.style.opacity='1';intro.style.opacity='1';intro.hidden=false;main.inert=true;
- brain.src=modelImage.src;
- let raf=0,done=false,t0=null;const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
- const close=()=>{if(done)return;done=true;cancelAnimationFrame(raf);intro.hidden=true;main.inert=false;intro.style.opacity='1';document.body.classList.remove('ida-arriving');const restore=()=>{if(!finished){plane.classList.remove('model-fallback');modelImage.style.visibility='visible';modelImage.style.opacity='1';if(modelImage.naturalWidth){renderedState=-1;try{prepareRegions();paintRegions();draw();}catch(e){console.warn(e);}}else{modelImage.src='brain-model-v2.webp?restore='+Date.now();}}};restore();requestAnimationFrame(()=>{restore();requestAnimationFrame(restore)});setTimeout(restore,250);};$('skipIda').onclick=close;
- function tick(now){if(done)return;if(t0===null)t0=now;const t=(now-t0)/1000;
- const approach=smooth((t-.65)/1.8),dive=Math.pow(clamp((t-2.45)/1.15),2),z=1+approach*.65+dive*17;
- portrait.style.transform='translate(-49%,'+mix(-50,-16,smooth((t-.65)/1.9))+'%) scale('+z+')';portrait.style.opacity=String(1-smooth((t-2.1)/1.3));
- caption.style.opacity=String(smooth(t/.4)*(1-smooth((t-1.4)/.6)));
- const w=clamp((t-2.25)/1.65);warp.style.opacity=String(Math.sin(Math.PI*w)*.9);glow.style.opacity=String(Math.sin(Math.PI*w)*.32);
- for(let i=0;i<lines.length;i++){const p=Math.pow(w,1.8),angle=i*137.508%360;lines[i].style.transform='rotate('+angle+'deg) translateX('+mix(2,Math.max(vw,vh)*.82,p)+'px) scaleX('+mix(.03,1.7,p)+')';}
- const grow=smooth((t-3.05)/1.65),move=smooth((t-5.0)/1.2);const target=modelImage.getBoundingClientRect(),tx=target.left+target.width/2-innerWidth/2,ty=target.top+target.height/2-innerHeight/2;brain.style.opacity=String(smooth((t-3.05)/.55));brain.style.transform='translate(calc(-50% + '+(tx*move)+'px),calc(-50% + '+(ty*move)+'px)) scale('+mix(mix(.08,1,grow),target.width/size,move)+')';
- if(t>=6.2){if(!document.body.classList.contains('ida-arriving'))document.body.classList.add('ida-arriving');intro.style.opacity=String(1-smooth((t-6.2)/.65));}
- if(t>=6.85){close();return;}raf=requestAnimationFrame(tick);
+ portrait.style.display='none';warp.style.display='none';caption.textContent='NEURONALE VERBINDUNG WIRD HERGESTELLT';brain.src=modelImage.src;
+ const size=Math.min(innerWidth*.82,innerHeight*.62,500);brain.style.width=size+'px';brain.style.height=size+'px';brain.style.left='50%';brain.style.top='50%';brain.style.opacity='0';intro.style.opacity='1';intro.hidden=false;main.inert=true;
+ let raf=0,t0=null,done=false;const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+ const close=()=>{if(done)return;done=true;cancelAnimationFrame(raf);intro.hidden=true;main.inert=false;intro.style.opacity='1';renderedState=-1;try{prepareRegions();paintRegions();draw()}catch(e){} };$('skipIda').onclick=close;
+ function tick(now){if(t0===null)t0=now;const t=(now-t0)/1000,appear=smooth((t-.35)/1.4),move=smooth((t-2.1)/1.1),fade=smooth((t-3.2)/.65),target=modelImage.getBoundingClientRect();
+ const dx=target.left+target.width/2-innerWidth/2,dy=target.top+target.height/2-innerHeight/2,scale=(.86+.14*appear)*(1-move)+target.width/size*move;
+ brain.style.transform='translate(calc(-50% + '+dx*move+'px),calc(-50% + '+dy*move+'px)) scale('+scale+')';brain.style.opacity=String(appear);glow.style.opacity=String(Math.sin(Math.PI*appear)*.35);caption.style.opacity=String(smooth(t/.4)*(1-smooth((t-1.6)/.6)));intro.style.opacity=String(1-fade);
+ if(t>=3.85){close();return;}raf=requestAnimationFrame(tick);
  }raf=requestAnimationFrame(tick);
 }
-$('replayIntro').addEventListener('click',playIdaIntro);$('groupLogout').addEventListener('click',async()=>{if(!confirm('Gruppe abmelden? Der bisherige Fortschritt bleibt gespeichert.'))return;const btn=$('groupLogout');btn.disabled=true;btn.textContent='Abmelden …';try{save();await Promise.race([cloudQueue,new Promise(resolve=>setTimeout(resolve,3000))]);if(cloudClient)await Promise.race([cloudClient.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(resolve,2000))]);}catch(e){}try{localStorage.removeItem('ida-group-v2');localStorage.removeItem('ida-student-auth-v2');localStorage.removeItem('ida-intro-seen-v7');sessionStorage.removeItem('ida-intro-pending');}catch(e){}location.reload();});if(groupName){if(!startedAt)startedAt=new Date().toISOString();save();try{if(sessionStorage.getItem('ida-intro-pending')||!localStorage.getItem('ida-intro-seen-v7')){sessionStorage.removeItem('ida-intro-pending');localStorage.setItem('ida-intro-seen-v7','1');requestAnimationFrame(playIdaIntro);}}catch(e){}}
+$('replayIntro').addEventListener('click',playIdaIntro);$('groupLogout').addEventListener('click',async()=>{if(!confirm('Gruppe abmelden? Der bisherige Fortschritt bleibt gespeichert.'))return;const btn=$('groupLogout');btn.disabled=true;btn.textContent='Abmelden …';try{save();await Promise.race([cloudQueue,new Promise(resolve=>setTimeout(resolve,3000))]);if(cloudClient)await Promise.race([cloudClient.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(resolve,2000))]);}catch(e){}try{localStorage.removeItem('ida-group-v2');localStorage.removeItem('ida-student-auth-v2');localStorage.removeItem('ida-intro-seen-v8');sessionStorage.removeItem('ida-intro-pending');}catch(e){}location.reload();});if(groupName){if(!startedAt)startedAt=new Date().toISOString();save();try{if(sessionStorage.getItem('ida-intro-pending')||!localStorage.getItem('ida-intro-seen-v8')){sessionStorage.removeItem('ida-intro-pending');localStorage.setItem('ida-intro-seen-v8','1');requestAnimationFrame(playIdaIntro);}}catch(e){}}
 </script></body></html>
