@@ -91,9 +91,9 @@
 .cinema-title{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);width:min(90vw,1160px);max-height:88dvh}
 .cinema-copy{min-width:0;text-align:center}
 .cinema-title .intro-line{line-height:1.38;margin-bottom:17px}
-.cinema-title .ida-name{font-family:Georgia,"Times New Roman",serif;font-size:1.52em;line-height:1;font-style:italic;font-weight:700;letter-spacing:-.035em;color:#fff}
+.cinema-title .ida-name{font-family:Georgia,"Times New Roman",serif;font-size:1.09em;line-height:1;font-style:italic;font-weight:400;letter-spacing:-.015em;color:#fff}
 .cinema-title h2{font-size:clamp(28px,3.75vw,57px)}
-.cinema-title .day{text-transform:none}
+.cinema-title .day{text-transform:none;font-style:normal}
 .cinema-portrait{display:block;width:100%;height:min(55dvh,470px);object-fit:contain;opacity:0;animation:creditPortraitFade 1.75s 9.35s ease-out both paused;pointer-events:none}
 .cinema.visible.playing .cinema-portrait{animation-play-state:running}
 @keyframes creditPortraitFade{from{opacity:0}to{opacity:1}}
@@ -110,13 +110,110 @@
 /* A tiny audio control is shown only when the soundtrack starts or needs a tap. */
 .cinema-audio{position:absolute;z-index:11;bottom:clamp(14px,3vw,34px);left:clamp(14px,3vw,34px);border:1px solid #ffffff38;background:#0009;color:#ddd;padding:10px 13px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer}
 .cinema-audio:hover,.cinema-audio:focus-visible{color:#fff;border-color:#fff8}.cinema-audio[hidden]{display:none!important}
+/* Editorial laboratory interface — quiet chrome, cinematic model. */
+:root {--bg:#111417;--panel:#1a1e23;--line:#343b42;--text:#f2f1ed;--muted:#a9afb5;--accent:#dce7e9;}
+body{background:var(--bg)}
+main{max-width:1180px;padding-top:30px}
+.top{border-color:var(--line);padding-bottom:18px}
+.brand{gap:12px}
+.brand-icon{width:42px;height:42px;font-family:Georgia,serif;font-size:18px;font-weight:400;letter-spacing:-.08em;background:#d9dfdf;border:0;border-radius:6px;color:#232b30;box-shadow:none}
+.brand-text{font-size:15px;letter-spacing:.13em;font-weight:680}
+.brand-text small{font-size:10px;font-weight:550;letter-spacing:.12em;color:#a6acaf}
+.reset{border-color:#3a4249;background:transparent;color:#c5c9ca;border-radius:7px;font-size:13px;font-weight:500;min-height:38px}
+.reset:hover{background:#242a30;color:var(--text)}
+.intro{margin:33px 0 26px}
+.intro h1{font-size:clamp(28px,4.2vw,48px);font-weight:620;letter-spacing:-.045em;line-height:1.1;margin-bottom:12px}
+.intro p{max-width:700px;font-size:15px;line-height:1.65;color:#b4bac0}
+.layout{gap:18px;grid-template-columns:minmax(0,1.56fr) minmax(310px,1fr)}
+.panel{border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 30px #0000001f}
+.brain-panel{padding:21px 22px 19px;background:linear-gradient(180deg,#1d2227,#171b1f);}
+.brain-top{padding:0 0 13px;border-bottom:1px solid #363d43;gap:8px;align-items:center;font-size:12px;font-weight:450}
+.brain-top strong{font-size:14px;font-weight:650;letter-spacing:-.012em}
+.brain-top .mode{color:#acb3b6;font-size:12px;gap:6px;white-space:nowrap}
+.brain-top .mode:before{width:6px;height:6px;background:#a5afb6;box-shadow:none}
+.brain-top .mode.all-active:before{background:#b4c68e;box-shadow:none}
+.brain-stage::before{background:radial-gradient(ellipse,#d8dfe112,transparent 71%);filter:blur(16px)}
+.brain-stage .hotspot,.brain-stage .hotspot:not(.unlocked){min-width:105px;min-height:51px;gap:5px;padding:8px 10px 9px;border-radius:7px;border:1px solid #777e85;background:#202529;color:#f0f0ee;box-shadow:0 3px 10px #0008;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .22s,border-color .22s,box-shadow .22s;}
+.brain-stage .hotspot .topic{font-size:11px;line-height:1.2;font-weight:570;letter-spacing:0;color:#e4e6e5}
+.brain-stage .hotspot .frag{letter-spacing:.09em;text-shadow:none}
+.brain-stage .hotspot .lock-icon{width:13px;height:12px;margin:6px 0 1px;border-width:1.2px;border-radius:3px;color:#b1b8bf;opacity:1}
+.brain-stage .hotspot .lock-icon:before{top:-6px;height:6px;left:2px;right:2px;border-width:1.2px;border-radius:4px 4px 0 0}
+.brain-stage .hotspot:hover,.brain-stage .hotspot:not(.unlocked):hover{background:#30383e;border-color:#bbc3c9}
+.brain-stage .hotspot[aria-pressed=true],.brain-stage .hotspot:not(.unlocked)[aria-pressed=true]{border:1px solid #eff0ec;box-shadow:0 0 0 1px #eff0ec,0 4px 12px #0007;background:#2e353a;}
+.brain-stage .hotspot.unlocked{border:1px solid var(--c);background:color-mix(in srgb,var(--c) 16%,#202529);box-shadow:inset 0 2px 0 var(--c),0 4px 12px #0007}
+.brain-stage .hotspot.unlocked[aria-pressed=true]{border-color:#eff0ec;box-shadow:inset 0 2px 0 var(--c),0 0 0 1px #eff0ec,0 4px 12px #0007;background:color-mix(in srgb,var(--c) 21%,#202529)}
+.brain-stage .hotspot.unlocked .frag{font-size:22px;font-weight:680;color:#f5f4f0;text-shadow:none;line-height:1.1}
+.brain-stage .hotspot.flash{animation:field-confirmed .8s ease-out}
+@keyframes field-confirmed{0%{filter:brightness(1.3)}100%{filter:brightness(1)}}
+.progress{gap:14px;padding-top:13px;border-top:1px solid #363d43}
+.progress-track{height:5px;background:#383e44}
+.progress-fill{background:#c9d6d5}
+.progress-count{font-size:12px;color:#d1d6d6;font-weight:550}
+.side{padding:26px;gap:23px}
+.status{font-size:12px;font-weight:500;gap:7px;color:#b0b7bc;letter-spacing:.005em}
+.status:before{width:7px;height:7px;background:var(--region,#b0b7bc);box-shadow:none}
+.side h2{font-size:28px;font-weight:630;line-height:1.16;letter-spacing:-.03em;margin:9px 0 10px}
+.side p{font-size:14px;line-height:1.63;color:#b9bfc4}
+.entry label{font-size:13px;font-weight:600;letter-spacing:.005em;margin-bottom:9px;color:#dee1e2}
+.entry input,.final-entry input{background:#101418;color:#f5f4f0;border:1px solid #505961;border-radius:7px;min-height:49px;box-shadow:none;padding:12px 13px;font-size:16px;}
+.entry input::placeholder,.final-entry input::placeholder{color:#8e979e}
+.entry input:focus,.final-entry input:focus{border-color:#d6e0df;outline:1px solid #d6e0df;outline-offset:1px;box-shadow:none}
+.entry button,.final-entry button,.mobile-final-button{background:#dce4e3;color:#202729;border:1px solid #dce4e3;border-radius:7px;font-size:14px;font-weight:650;letter-spacing:0;box-shadow:none;min-height:48px;transition:background .2s,filter .2s;}
+.entry button:hover,.final-entry button:hover,.mobile-final-button:hover{background:#f1f3f0;filter:none}
+.entry button:disabled{background:color-mix(in srgb,var(--region) 13%,#22292d);border-color:color-mix(in srgb,var(--region) 38%,#333c42);color:#e1e4e0;opacity:1;cursor:default}
+.feedback{margin-top:9px;min-height:22px;color:#f5b0a7;font-size:13px}
+.feedback.good{color:#b6d59c}
+.fragment-section{border-color:#343b42;padding-top:19px}
+.fragment-section h3{font-size:13px;letter-spacing:.012em;font-weight:600;margin-bottom:12px;color:#dce0e0}
+.slots{gap:7px}
+.slot{height:43px;background:#11161a;color:#858e94;border:1px solid #414a50;border-radius:6px;font-weight:650;letter-spacing:.035em;font-size:13px}
+.slot.revealed{background:color-mix(in srgb,var(--c) 12%,#181e22);border-color:color-mix(in srgb,var(--c) 65%,#4a5056);box-shadow:inset 0 2px 0 var(--c);color:#f5f4f0}
+.final{padding:26px}
+.final h2{font-weight:630}
+.ending{border-color:#596c49;background:#252d23;color:#dce8ca;border-radius:8px}
+.ending button{background:transparent;border-color:#748664;color:#e1e8dc;box-shadow:none}
+.foot{color:#7e878e;font-size:12px;line-height:1.55}
+@media (max-width:780px){
+ main{padding-top:15px}
+ .top{padding-bottom:14px}
+ .brand{gap:9px}
+ .brand-icon{width:35px;height:35px;font-size:16px}
+ .brand-text{font-size:13px}
+ .brand-text small{font-size:9px}
+ .reset{padding:7px 10px;font-size:12px;min-height:35px}
+ .intro{margin:22px 0 17px}
+ .intro h1{font-size:clamp(26px,6.6vw,36px);margin-bottom:8px}
+ .intro p{font-size:14px;line-height:1.52}
+ .layout{grid-template-columns:1fr;gap:12px}
+ .panel{border-radius:11px}
+ .brain-panel{padding:14px 12px 14px}
+ .brain-top{padding:0 2px 10px}
+ .brain-top strong{font-size:13px}
+ .brain-top .mode{font-size:11px;gap:5px}
+ .brain-stage .hotspot,.brain-stage .hotspot:not(.unlocked){min-width:75px;min-height:44px;padding:6px 6px;gap:4px;border-radius:6px}
+ .brain-stage .hotspot .topic{font-size:10px}
+ .brain-stage .hotspot.unlocked .frag{font-size:18px}
+ .progress{padding:10px 2px 0;gap:10px}
+ .progress-count{font-size:11px}
+ .side{padding:18px;gap:14px}
+ .side h2{font-size:24px;margin:6px 0 8px}
+ .side p{font-size:14px;line-height:1.5}
+ .mobile-back{color:#c3cbce;font-weight:550}
+ .mobile-notice{margin:11px 2px 0;color:#b1b9bd;font-size:12px}
+ .mobile-notice.success{color:#cce0ba;font-weight:550}
+ .final{padding:19px}
+ .entry input,.final-entry input{font-size:16px;min-height:48px}
+ .entry button,.final-entry button,.mobile-final-button{min-height:48px}
+}
+@media(max-width:390px){.brain-stage .hotspot,.brain-stage .hotspot:not(.unlocked){min-width:68px;padding:6px 4px}.brain-stage .hotspot .topic{font-size:9px}.brain-stage .hotspot.unlocked .frag{font-size:16px}.brand-text small{letter-spacing:.07em}}
+
 </style></head>
-<body><main><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">I<span style="color:#b4edff">D</span></div><div class="brand-text">IDA<small>ERINNERUNGSZENTRUM</small></div></div><button class="reset" id="reset" type="button">Neu starten</button></header>
+<body><main><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">IDA</div><div class="brand-text">IDA<small>ERINNERUNGSZENTRUM</small></div></div><button class="reset" id="reset" type="button">Neu starten</button></header>
 <section class="intro"><h1>Findet Idas Erinnerungen.</h1><p>Wählt nach jedem Experiment das passende Erinnerungsfeld und gebt euer Lösungswort ein. Setzt die fünf Fragmente zusammen, um Idas Notizbuch zu öffnen.</p></section>
 <div class="layout"><section class="panel brain-panel" id="brainPanel" aria-label="Interaktives Gehirn" tabindex="-1"><div class="brain-top"><strong>Erinnerungsfelder</strong><span class="mode" id="mapStatus">Bereit zur Rekonstruktion</span></div><div class="brain-stage" id="stage"><div class="model-plane" id="modelPlane"><img id="brainModel" class="brain-model" src="brain-model-v2.webp" alt="Dreidimensional gerendertes Gehirnmodell mit fünf symbolischen Erinnerungsfeldern"><canvas id="regionalBrain" aria-hidden="true"></canvas><img id="brainGold" class="brain-model" src="brain-gold.webp" alt="Einheitlich goldfarbenes Gehirnmodell"><canvas id="brain" aria-hidden="true"></canvas><canvas id="neural" aria-hidden="true"></canvas></div></div><div class="progress"><div class="progress-track" role="progressbar" aria-label="Wiederhergestellte Erinnerungen" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div><span class="progress-count" id="progressCount">0 / 5 gefunden</span></div><p class="mobile-only mobile-notice" id="mobileNotice" aria-live="polite">Tippt auf ein Erinnerungsfeld, um es zu öffnen.</p><button class="mobile-only mobile-final-button" type="button" id="mobileFinal" hidden>Zum finalen Lösungswort ↓</button></section>
 <section class="panel side" id="side"><div class="mobile-only mobile-nav"><button class="mobile-back" type="button" id="mobileBack">Zurück zum Gehirn</button></div><div><div class="status" id="fieldStatus">Erinnerung 1 · gesperrt</div><h2 id="topic">Aktionspotenzial</h2><p id="context">Idas Hand zieht sich von der heißen Herdplatte zurück. Findet das Lösungswort aus dem Experiment.</p></div><form class="entry" id="unlockForm"><label for="password">Lösungswort des Experiments</label><input id="password" name="password" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Lösungswort eingeben" required><button id="unlock" type="submit">Erinnerung freischalten</button><div class="feedback" id="feedback" aria-live="polite"></div></form><div class="fragment-section"><h3>Gesammelte Silben</h3><div class="slots" id="slots" aria-label="Silben in Lösungsreihenfolge"></div></div></section></div>
 <section class="panel final" id="final"><h2>Alle Erinnerungen sind zurück!</h2><p>Setzt die fünf Fragmente in der angezeigten Reihenfolge zusammen. Gebt das daraus entstehende Wort ein, um das Notizbuch zu öffnen.</p><form class="final-entry" id="finalForm"><input id="finalWord" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" required aria-label="Passwort des Notizbuchs" placeholder="Passwort des Notizbuchs"><button type="submit" id="finalButton">Notizbuch öffnen</button></form><div class="feedback" id="finalFeedback" aria-live="polite"></div><div class="ending" id="ending" role="status"><strong>Notizbuch geöffnet!</strong><br><button id="replay" type="button">Finale erneut ansehen</button></div></section>
-<p class="foot">Das dreidimensional gerenderte Anatomiemodell und die neuronalen Signale sind symbolisch dargestellt. Die fünf Farben bilden keine anatomische Funktionskarte des Gehirns.</p></main><div class="cinema" id="cinema" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cinemaHeading" aria-hidden="true"><div class="cinema-stars"></div><div class="cinema-rays" aria-hidden="true"></div><div class="cinema-aura" aria-hidden="true"></div><div class="cinema-model-wrap"><img id="cinemaColor" class="cinema-model cinema-model-color" src="brain-model-v2.webp" alt=""><img class="cinema-model cinema-model-gold" src="brain-gold.webp" alt="Einheitlich goldfarbenes Gehirnmodell"></div><button class="cinema-close" id="closeCinema" type="button" aria-label="Finale schließen">Zurück zur Übersicht</button><audio id="finalMusic" src="ida-finale.mp3" preload="none"></audio><button id="cinemaAudio" class="cinema-audio" type="button" hidden>Ton abspielen</button><div class="cinema-title"><div class="cinema-copy"><span class="intro-line"><span class="credit-sr">Ida kehrt zurück in</span><span class="credit-letters" aria-hidden="true"><span class="credit-word ida-name"><span class="credit-char" style="--at:6.000s">I</span><span class="credit-char" style="--at:6.115s">d</span><span class="credit-char" style="--at:6.230s">a</span></span> <span class="credit-word"><span class="credit-char" style="--at:6.460s">k</span><span class="credit-char" style="--at:6.575s">e</span><span class="credit-char" style="--at:6.690s">h</span><span class="credit-char" style="--at:6.805s">r</span><span class="credit-char" style="--at:6.920s">t</span></span> <span class="credit-word"><span class="credit-char" style="--at:7.150s">z</span><span class="credit-char" style="--at:7.265s">u</span><span class="credit-char" style="--at:7.380s">r</span><span class="credit-char" style="--at:7.495s">ü</span><span class="credit-char" style="--at:7.610s">c</span><span class="credit-char" style="--at:7.725s">k</span></span> <span class="credit-word"><span class="credit-char" style="--at:7.955s">i</span><span class="credit-char" style="--at:8.070s">n</span></span></span></span><h2 id="cinemaHeading"><span class="credit-sr">SEMINARTAG ZUM NEURONALEN SYSTEM</span><span class="credit-letters" aria-hidden="true"><span class="credit-word"><span class="credit-char" style="--at:9.320s">S</span><span class="credit-char" style="--at:9.435s">E</span><span class="credit-char" style="--at:9.550s">M</span><span class="credit-char" style="--at:9.665s">I</span><span class="credit-char" style="--at:9.780s">N</span><span class="credit-char" style="--at:9.895s">A</span><span class="credit-char" style="--at:10.010s">R</span><span class="credit-char" style="--at:10.125s">T</span><span class="credit-char" style="--at:10.240s">A</span><span class="credit-char" style="--at:10.355s">G</span></span> <span class="credit-word"><span class="credit-char" style="--at:10.585s">Z</span><span class="credit-char" style="--at:10.700s">U</span><span class="credit-char" style="--at:10.815s">M</span></span> <span class="credit-word"><span class="credit-char" style="--at:11.045s">N</span><span class="credit-char" style="--at:11.160s">E</span><span class="credit-char" style="--at:11.275s">U</span><span class="credit-char" style="--at:11.390s">R</span><span class="credit-char" style="--at:11.505s">O</span><span class="credit-char" style="--at:11.620s">N</span><span class="credit-char" style="--at:11.735s">A</span><span class="credit-char" style="--at:11.850s">L</span><span class="credit-char" style="--at:11.965s">E</span><span class="credit-char" style="--at:12.080s">N</span></span> <span class="credit-word"><span class="credit-char" style="--at:12.310s">S</span><span class="credit-char" style="--at:12.425s">Y</span><span class="credit-char" style="--at:12.540s">S</span><span class="credit-char" style="--at:12.655s">T</span><span class="credit-char" style="--at:12.770s">E</span><span class="credit-char" style="--at:12.885s">M</span></span></span></h2><p class="day"><span class="credit-sr">Am Mittwoch …</span><span class="credit-letters" aria-hidden="true"><span class="credit-word"><span class="credit-char" style="--at:14.185s">A</span><span class="credit-char" style="--at:14.300s">m</span></span> <span class="credit-word"><span class="credit-char" style="--at:14.530s">M</span><span class="credit-char" style="--at:14.645s">i</span><span class="credit-char" style="--at:14.760s">t</span><span class="credit-char" style="--at:14.875s">t</span><span class="credit-char" style="--at:14.990s">w</span><span class="credit-char" style="--at:15.105s">o</span><span class="credit-char" style="--at:15.220s">c</span><span class="credit-char" style="--at:15.335s">h</span></span> <span class="credit-word"><span class="credit-char" style="--at:15.565s">…</span></span></span></p></div><img class="cinema-portrait" src="ida-hyde.webp" alt="Freigestellte Comic-Illustration von Ida Hyde"></div></div>
+<p class="foot">Das dreidimensional gerenderte Anatomiemodell und die neuronalen Signale sind symbolisch dargestellt. Die fünf Farben bilden keine anatomische Funktionskarte des Gehirns.</p></main><div class="cinema" id="cinema" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cinemaHeading" aria-hidden="true"><div class="cinema-stars"></div><div class="cinema-rays" aria-hidden="true"></div><div class="cinema-aura" aria-hidden="true"></div><div class="cinema-model-wrap"><img id="cinemaColor" class="cinema-model cinema-model-color" src="brain-model-v2.webp" alt=""><img class="cinema-model cinema-model-gold" src="brain-gold.webp" alt="Einheitlich goldfarbenes Gehirnmodell"></div><button class="cinema-close" id="closeCinema" type="button" aria-label="Finale schließen">Zurück zur Übersicht</button><audio id="finalMusic" src="ida-finale.mp3?v=wiederkehr" preload="none"></audio><button id="cinemaAudio" class="cinema-audio" type="button" hidden>Ton abspielen</button><div class="cinema-title"><div class="cinema-copy"><span class="intro-line"><span class="credit-sr">Ida kehrt zurück in</span><span class="credit-letters" aria-hidden="true"><span class="credit-word ida-name"><span class="credit-char" style="--at:6.000s">I</span><span class="credit-char" style="--at:6.115s">d</span><span class="credit-char" style="--at:6.230s">a</span></span> <span class="credit-word"><span class="credit-char" style="--at:6.460s">k</span><span class="credit-char" style="--at:6.575s">e</span><span class="credit-char" style="--at:6.690s">h</span><span class="credit-char" style="--at:6.805s">r</span><span class="credit-char" style="--at:6.920s">t</span></span> <span class="credit-word"><span class="credit-char" style="--at:7.150s">z</span><span class="credit-char" style="--at:7.265s">u</span><span class="credit-char" style="--at:7.380s">r</span><span class="credit-char" style="--at:7.495s">ü</span><span class="credit-char" style="--at:7.610s">c</span><span class="credit-char" style="--at:7.725s">k</span></span> <span class="credit-word"><span class="credit-char" style="--at:7.955s">i</span><span class="credit-char" style="--at:8.070s">n</span></span></span></span><h2 id="cinemaHeading"><span class="credit-sr">SEMINARTAG ZUM NEURONALEN SYSTEM</span><span class="credit-letters" aria-hidden="true"><span class="credit-word"><span class="credit-char" style="--at:9.320s">S</span><span class="credit-char" style="--at:9.435s">E</span><span class="credit-char" style="--at:9.550s">M</span><span class="credit-char" style="--at:9.665s">I</span><span class="credit-char" style="--at:9.780s">N</span><span class="credit-char" style="--at:9.895s">A</span><span class="credit-char" style="--at:10.010s">R</span><span class="credit-char" style="--at:10.125s">T</span><span class="credit-char" style="--at:10.240s">A</span><span class="credit-char" style="--at:10.355s">G</span></span> <span class="credit-word"><span class="credit-char" style="--at:10.585s">Z</span><span class="credit-char" style="--at:10.700s">U</span><span class="credit-char" style="--at:10.815s">M</span></span> <span class="credit-word"><span class="credit-char" style="--at:11.045s">N</span><span class="credit-char" style="--at:11.160s">E</span><span class="credit-char" style="--at:11.275s">U</span><span class="credit-char" style="--at:11.390s">R</span><span class="credit-char" style="--at:11.505s">O</span><span class="credit-char" style="--at:11.620s">N</span><span class="credit-char" style="--at:11.735s">A</span><span class="credit-char" style="--at:11.850s">L</span><span class="credit-char" style="--at:11.965s">E</span><span class="credit-char" style="--at:12.080s">N</span></span> <span class="credit-word"><span class="credit-char" style="--at:12.310s">S</span><span class="credit-char" style="--at:12.425s">Y</span><span class="credit-char" style="--at:12.540s">S</span><span class="credit-char" style="--at:12.655s">T</span><span class="credit-char" style="--at:12.770s">E</span><span class="credit-char" style="--at:12.885s">M</span></span></span></h2><p class="day"><span class="credit-sr">Am Mittwoch …</span><span class="credit-letters" aria-hidden="true"><span class="credit-word"><span class="credit-char" style="--at:14.185s">A</span><span class="credit-char" style="--at:14.300s">m</span></span> <span class="credit-word"><span class="credit-char" style="--at:14.530s">M</span><span class="credit-char" style="--at:14.645s">i</span><span class="credit-char" style="--at:14.760s">t</span><span class="credit-char" style="--at:14.875s">t</span><span class="credit-char" style="--at:14.990s">w</span><span class="credit-char" style="--at:15.105s">o</span><span class="credit-char" style="--at:15.220s">c</span><span class="credit-char" style="--at:15.335s">h</span></span> <span class="credit-word"><span class="credit-char" style="--at:15.565s">…</span></span></span></p></div><img class="cinema-portrait" src="ida-hyde.webp" alt="Freigestellte Comic-Illustration von Ida Hyde"></div></div>
 <script>
 'use strict';
 // EXPERIMENTE: Hier die Test-Lösungswörter durch die endgültigen Wörter ersetzen.
@@ -126,7 +223,7 @@ const STATIONS=[
  {name:'Erregungsleitung',short:'Erregungsleitung',word:'Myelin',aliases:[],syllable:'PLAS',color:'#ffba68',context:'Wie werden Informationen durch Idas Nervensystem weitergeleitet? Gebt euer Lösungswort ein.',x:205,y:345},
  {name:'Arbeitsgedächtnis',short:'Arbeitsgedächtnis',word:'Wiederholung',aliases:[],syllable:'TI',color:'#ff7e9c',context:'Ida versucht, sich die Informationen aus einem Podcast zu merken. Welches Lösungswort habt ihr ermittelt?',x:435,y:345},
  {name:'Motorik',short:'Motorik',word:'Koordination',aliases:[],syllable:'ZI',color:'#ae87ff',context:'Ida lernt, ungewohnte Bewegungen zu steuern. Gebt das Lösungswort eures Versuchs ein.',x:425,y:164},
- {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#47d9c2',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
+ {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#899b45',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
 ];
 const KEY='ida-erinnerungen-draft-v2-five';const FINAL=STATIONS.map(s=>s.syllable).join('');const $=id=>document.getElementById(id);const normalize=s=>s.trim().toLocaleLowerCase('de-DE').normalize('NFC');
 let unlocked=new Set(),finished=false,selected=0,pendingUnlock=null,regionBurst=null;
@@ -168,9 +265,12 @@ function classifyRegion(r,g,b,x,y){
 }
 // Exchange the two palette hues without moving either anatomical field or changing its geometry.
 function swapRegionColor(r,g,b,region){
- if(region!==1&&region!==3)return [r,g,b];const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return [r,g,b];
+ if(region!==1&&region!==3&&region!==4)return [r,g,b];let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return [r,g,b];
  let hue=max===r?60*((g-b)/d):max===g?60*((b-r)/d+2):60*((r-g)/d+4);
- hue=(hue+(region===1?110:250)+360)%360;
+ if(region===4){
+  // Muted olive, matching the original region silhouette and retaining 3D shading.
+  if(hue<0)hue+=360;hue=72+(hue-150)*.35;max*=.90;d*=.73;min=Math.max(0,max-d);
+ }else hue=(hue+(region===1?110:250)+360)%360;
  const k=hue/60,x=d*(1-Math.abs(k%2-1));let rr=0,gg=0,bb=0;
  if(k<1){rr=d;gg=x;}else if(k<2){rr=x;gg=d;}else if(k<3){gg=d;bb=x;}else if(k<4){gg=x;bb=d;}else if(k<5){rr=x;bb=d;}else{rr=d;bb=x;}
  return [Math.round(rr+min),Math.round(gg+min),Math.round(bb+min)];
@@ -184,7 +284,7 @@ function prepareRegions(){
  regionLabels=new Uint8Array(maskWidth*maskHeight);regionLabels.fill(255);
  const a=originalPixels.data;for(let p=0,j=0;p<a.length;p+=4,j++)if(a[p+3]){
   const region=classifyRegion(a[p],a[p+1],a[p+2],(j%maskWidth)/maskWidth,Math.floor(j/maskWidth)/maskHeight);regionLabels[j]=region;
-  if(region===1||region===3){const rgb=swapRegionColor(a[p],a[p+1],a[p+2],region);a[p]=rgb[0];a[p+1]=rgb[1];a[p+2]=rgb[2];}
+  if(region===1||region===3||region===4){const rgb=swapRegionColor(a[p],a[p+1],a[p+2],region);a[p]=rgb[0];a[p+1]=rgb[1];a[p+2]=rgb[2];}
  }
  renderedState=-1;paintRegions();plane.classList.add('regions-ready');draw();
  }catch(e){originalPixels=null;regionLabels=null;console.warn('Region rendering unavailable',e);}
@@ -263,7 +363,7 @@ function revealWhenBrainVisible(i){
  setTimeout(()=>{if(pendingUnlock!==pending)return;scrollBrain();inspect();},180);
 }
 $('unlockForm').addEventListener('submit',e=>{e.preventDefault();if(unlocked.has(selected)||pendingUnlock!==null)return;const s=STATIONS[selected],guess=normalize($('password').value);if([s.word,...s.aliases].map(normalize).includes(guess)){if(mobileLayout())revealWhenBrainVisible(selected);else activateRegion(selected);}else{$('feedback').textContent='Noch nicht richtig. Überprüft das Ergebnis und versucht es erneut.';$('feedback').classList.remove('good');$('password').classList.remove('shake');void $('password').offsetWidth;$('password').classList.add('shake');$('password').select();}});
-// The MP3 is the authorized, locally supplied 2:00-2:30 excerpt. Web Audio is
+// The MP3 is an original, sample-free synthesized cinematic composition. Web Audio is
 // unlocked by the actual final-form gesture, then scheduled on the audio clock
 // to the same 9.35-second cue as Ida's portrait (instant for reduced motion).
 const MUSIC_CUE_SECONDS=9.35,MUSIC_LENGTH_SECONDS=30;
@@ -271,7 +371,7 @@ const musicMedia=$('finalMusic'),musicButton=$('cinemaAudio');
 const AudioCtor=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
 let musicContext=null,musicBytes=null,musicDecoded=null,musicSource=null,musicRun=0,musicTimer=null,musicButtonTimer=null,musicRunning=false;
 function prefetchFinalMusic(){
- if(!musicBytes&&typeof fetch==='function')musicBytes=fetch('ida-finale.mp3').then(r=>{if(!r.ok)throw Error('audio not available');return r.arrayBuffer();}).catch(()=>null);
+ if(!musicBytes&&typeof fetch==='function')musicBytes=fetch('ida-finale.mp3?v=wiederkehr').then(r=>{if(!r.ok)throw Error('audio not available');return r.arrayBuffer();}).catch(()=>null);
  return musicBytes;
 }
 function primeFinalMusic(){
