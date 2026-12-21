@@ -226,7 +226,7 @@ const STATIONS=[
  {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#899b45',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
 ];
 const KEY='ida-erinnerungen-draft-v2-five';const FINAL=STATIONS.map(s=>s.syllable).join('');const $=id=>document.getElementById(id);const normalize=s=>s.trim().toLocaleLowerCase('de-DE').normalize('NFC');
-let unlocked=new Set(),finished=false,selected=0,pendingUnlock=null,regionBurst=null; const revealTimes=new Map();
+let unlocked=new Set(),finished=false,selected=0,pendingUnlock=null,regionBurst=null; const revealTimes=new Map(); const REVEAL_MS=6500; let diffusionMap=null;
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){unlocked=new Set((saved.unlocked||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<STATIONS.length));finished=Boolean(saved.finished)&&unlocked.size===STATIONS.length;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({unlocked:[...unlocked],finished}));}catch(e){}}
 const stage=$('stage');let canvas=$('brain'),ctx=null;const hotspots=[];const slots=[];
@@ -286,17 +286,17 @@ function prepareRegions(){
   const region=classifyRegion(a[p],a[p+1],a[p+2],(j%maskWidth)/maskWidth,Math.floor(j/maskWidth)/maskHeight);regionLabels[j]=region;
   if(region===1||region===3||region===4){const rgb=swapRegionColor(a[p],a[p+1],a[p+2],region);a[p]=rgb[0];a[p+1]=rgb[1];a[p+2]=rgb[2];}
  }
- renderedState=-1;paintRegions();plane.classList.add('regions-ready');draw();
+ diffusionMap=new Float32Array(regionLabels.length);const maxima=[0,0,0,0,0];for(let j=0;j<regionLabels.length;j++){const i=regionLabels[j];if(i>4)continue;const x=(j%maskWidth)/maskWidth,y=Math.floor(j/maskWidth)/maskHeight;const dx=x-.5,dy=y-(i===4?.76:i===0||i===3?.28:.49);const d=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);const v=Math.max(0,d*(1+.23*Math.sin(angle*9+d*28)+.12*Math.sin(angle*17-d*35)));diffusionMap[j]=v;maxima[i]=Math.max(maxima[i],v);}for(let j=0;j<regionLabels.length;j++){const i=regionLabels[j];if(i<5)diffusionMap[j]/=maxima[i]||1;} renderedState=-1;paintRegions();plane.classList.add('regions-ready');draw();
  }catch(e){originalPixels=null;regionLabels=null;console.warn('Region rendering unavailable',e);}
 }
 function paintRegions(){
  if(!originalPixels||!regionLabels)return;
- let state=0;for(const i of unlocked)state|=1<<i;const now=performance.now(), animating=!reducedMotion&&[...revealTimes.values()].some(v=>now-v<2700);if(state===renderedState&&!animating&&renderedState!==-1&&!paintRegions.wasAnimating)return;paintRegions.wasAnimating=animating;renderedState=state;
+ let state=0;for(const i of unlocked)state|=1<<i;const now=performance.now(), animating=[...revealTimes.values()].some(v=>now-v<REVEAL_MS);if(state===renderedState&&!animating&&renderedState!==-1&&!paintRegions.wasAnimating)return;paintRegions.wasAnimating=animating;renderedState=state;
  const source=originalPixels.data,out=regionCtx.createImageData(maskWidth,maskHeight),mask=maskCtx.createImageData(maskWidth,maskHeight),dst=out.data,m=mask.data;
  for(let p=0,j=0;p<source.length;p+=4,j++){
   const alpha=source[p+3],region=regionLabels[j],isOpen=region<5&&(state&(1<<region));
   if(!alpha)continue;
-  if(isOpen){const start=revealTimes.get(region),elapsed=start===undefined||reducedMotion?1:Math.min(1,(now-start)/2700);const x=(j%maskWidth)/maskWidth,y=Math.floor(j/maskWidth)/maskHeight;const cx=.5,cy=region===4?.76:region===0||region===3?.28:.49;const dx=x-cx,dy=y-cy;const angle=Math.atan2(dy,dx),dist=Math.hypot(dx,dy);const branch=.045*Math.sin(angle*7+dist*18)+.025*Math.sin(angle*13-dist*24);const front=Math.max(0,Math.min(1,(elapsed*.70-dist+branch)/.15));const k=elapsed>=1?1:front*front*(3-2*front)*Math.min(1,elapsed*5);const gray=source[p]*.2126+source[p+1]*.7152+source[p+2]*.0722;const glow=elapsed<1?Math.sin(k*Math.PI)*24:0;for(let c=0;c<3;c++)dst[p+c]=gray+(source[p+c]-gray)*k+glow;m[p]=m[p+1]=m[p+2]=255;m[p+3]=alpha*k;}
+  if(isOpen){const start=revealTimes.get(region),elapsed=start===undefined?1:Math.min(1,(now-start)/REVEAL_MS);const arrival=.08+.72*diffusionMap[j];const front=Math.max(0,Math.min(1,(elapsed-arrival)/.20));const k=elapsed>=1?1:front*front*(3-2*front);const gray=source[p]*.2126+source[p+1]*.7152+source[p+2]*.0722;const glow=elapsed<1?Math.sin(k*Math.PI)*48:0;for(let c=0;c<3;c++)dst[p+c]=gray+(source[p+c]-gray)*k+glow;m[p]=m[p+1]=m[p+2]=255;m[p+3]=alpha*k;}
   else{const gray=Math.round(source[p]*.2126+source[p+1]*.7152+source[p+2]*.0722);dst[p]=dst[p+1]=dst[p+2]=gray;}
   dst[p+3]=alpha;
  }
@@ -321,8 +321,8 @@ function drawSignals(t){if(!signal)return;signalSize();signal.setTransform(signa
  for(const a of vertices){if(!unlocked.has(a.region)||!pointInRegion(a))continue;const spark=reducedMotion?.35:Math.pow(.5+.5*Math.sin(t*a.speed+a.phase),5);const strength=.32+spark*.65,rad=1.8+spark*1.9;signal.shadowColor='#ecfeff';signal.shadowBlur=5+spark*12;signal.fillStyle=rgba('#ffffff',strength);signal.beginPath();signal.arc(a.x,a.y,rad,0,Math.PI*2);signal.fill();signal.shadowBlur=0;}
  // Exact active-region alpha mask clips every particle, line and glow to unlocked tissue.
  signal.globalCompositeOperation='destination-in';signal.drawImage(signalMask,0,0,W,H);signal.globalCompositeOperation='source-over';}
-function frame(ms){animationId=0;if(!frame.lastPaint||ms-frame.lastPaint>45){paintRegions();frame.lastPaint=ms;}drawSignals(reducedMotion?0:ms*.001);if(!document.hidden&&!reducedMotion&&unlocked.size&&!finished&&regionLabels)animationId=requestAnimationFrame(frame);}
-function draw(){if(modelFailed)fallbackDraw();paintRegions();if(reducedMotion||!unlocked.size||finished||!regionLabels){if(animationId){cancelAnimationFrame(animationId);animationId=0;}drawSignals(0);}else if(!animationId&&!document.hidden)animationId=requestAnimationFrame(frame);}
+function frame(ms){animationId=0;if(!frame.lastPaint||ms-frame.lastPaint>30){paintRegions();frame.lastPaint=ms;}drawSignals(reducedMotion?0:ms*.001);if(!document.hidden&&(!reducedMotion||paintRegions.wasAnimating)&&unlocked.size&&!finished&&regionLabels)animationId=requestAnimationFrame(frame);}
+function draw(){if(modelFailed)fallbackDraw();paintRegions();if((reducedMotion&&!paintRegions.wasAnimating)||!unlocked.size||finished||!regionLabels){if(animationId){cancelAnimationFrame(animationId);animationId=0;}drawSignals(0);}else if(!animationId&&!document.hidden)animationId=requestAnimationFrame(frame);}
 modelImage.addEventListener('error',()=>{modelFailed=true;plane.classList.add('model-fallback');ctx=canvas.getContext('2d');fallbackDraw();});
 modelImage.addEventListener('load',prepareRegions);if(modelImage.complete&&modelImage.naturalWidth)prepareRegions();
 if(modelImage.complete&&!modelImage.naturalWidth){modelFailed=true;plane.classList.add('model-fallback');ctx=canvas.getContext('2d');fallbackDraw();}
@@ -343,7 +343,7 @@ function activateRegion(i){
  if(unlocked.has(i))return;pendingUnlock=null;const s=STATIONS[i];unlocked.add(i);revealTimes.set(i,performance.now());save();regionBurst={region:i,start:Date.now()};
  $('feedback').textContent=`Erinnerung wiederhergestellt: ${s.syllable}`;$('feedback').classList.add('good');render();
  const b=hotspots[i];b.classList.remove('flash');
- if(unlocked.size===STATIONS.length){mobileMessage('Alle fünf Erinnerungen sind zurück! Jetzt das finale Lösungswort eingeben.',true);if(!mobileLayout())setTimeout(()=>$('final').scrollIntoView({behavior:scrollBehavior(),block:'nearest'}),2850);}
+ if(unlocked.size===STATIONS.length){mobileMessage('Alle fünf Erinnerungen sind zurück! Jetzt das finale Lösungswort eingeben.',true);if(!mobileLayout())setTimeout(()=>$('final').scrollIntoView({behavior:scrollBehavior(),block:'nearest'}),6700);}
  else mobileMessage('Erinnerung freigeschaltet: '+s.syllable+' · Wählt das nächste Feld.',true);
 }
 function revealWhenBrainVisible(i){
