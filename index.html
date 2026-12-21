@@ -272,10 +272,10 @@ function swapRegionColor(r,g,b,region){
  const max=Math.max(r,g,b)/255,min=Math.min(r,g,b)/255;
  const hi=Math.max(...target),lo=Math.min(...target),d=hi-lo;
  let h=hi===target[0]?((target[1]-target[2])/d+6)%6:hi===target[1]?(target[2]-target[0])/d+2:(target[0]-target[1])/d+4;
- const value=Math.min(1,Math.pow(max,.98)*(.94+.06*hi));
+ const value=Math.min(1,Math.pow(max,1.08)*(.94+.06*hi)+.16*Math.pow(min,2.2));
  const sat=Math.min(.96,(d/hi)*1.24+.07);
  // Retain original specular highlights, dark folds and local surface texture.
- const spec=Math.min(.82,Math.pow(Math.max(0,(min-.30)/.70),1.35));
+ const spec=Math.min(.94,Math.pow(Math.max(0,(min-.22)/.78),.92)*1.25);
  const c=value*sat*(1-spec),x=c*(1-Math.abs(h%2-1)),m=value-c;
  const rgb=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];
  return rgb.map(v=>Math.round(255*Math.min(1,v+m)));
