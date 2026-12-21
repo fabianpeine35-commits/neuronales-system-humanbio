@@ -207,7 +207,7 @@ main{max-width:1180px;padding-top:30px}
 }
 @media(max-width:390px){.brain-stage .hotspot,.brain-stage .hotspot:not(.unlocked){min-width:68px;padding:6px 4px}.brain-stage .hotspot .topic{font-size:9px}.brain-stage .hotspot.unlocked .frag{font-size:16px}.brand-text small{letter-spacing:.07em}}
 
-</style></head>
+ .hotspot.unlocked{transition:background 1.8s ease,box-shadow 2.4s ease,border-color 1.5s ease}.hotspot.unlocked .frag{animation:neuralText 1.8s ease both}@keyframes neuralText{from{opacity:0}to{opacity:1}} @media(prefers-reduced-motion:reduce){.hotspot.unlocked .frag{animation:none}} </style></head>
 <body><main><header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">IDA</div><div class="brand-text">IDA<small>ERINNERUNGSZENTRUM</small></div></div><button class="reset" id="reset" type="button">Neu starten</button></header>
 <section class="intro"><h1>Findet Idas Erinnerungen.</h1><p>Wählt nach jedem Experiment das passende Erinnerungsfeld und gebt euer Lösungswort ein. Setzt die fünf Fragmente zusammen, um Idas Notizbuch zu öffnen.</p></section>
 <div class="layout"><section class="panel brain-panel" id="brainPanel" aria-label="Interaktives Gehirn" tabindex="-1"><div class="brain-top"><strong>Erinnerungsfelder</strong><span class="mode" id="mapStatus">Bereit zur Rekonstruktion</span></div><div class="brain-stage" id="stage"><div class="model-plane" id="modelPlane"><img id="brainModel" class="brain-model" src="brain-model-v2.webp" alt="Dreidimensional gerendertes Gehirnmodell mit fünf symbolischen Erinnerungsfeldern"><canvas id="regionalBrain" aria-hidden="true"></canvas><img id="brainGold" class="brain-model" src="brain-gold.webp" alt="Einheitlich goldfarbenes Gehirnmodell"><canvas id="brain" aria-hidden="true"></canvas><canvas id="neural" aria-hidden="true"></canvas></div></div><div class="progress"><div class="progress-track" role="progressbar" aria-label="Wiederhergestellte Erinnerungen" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div><span class="progress-count" id="progressCount">0 / 5 gefunden</span></div><p class="mobile-only mobile-notice" id="mobileNotice" aria-live="polite">Tippt auf ein Erinnerungsfeld, um es zu öffnen.</p><button class="mobile-only mobile-final-button" type="button" id="mobileFinal" hidden>Zum finalen Lösungswort ↓</button></section>
@@ -226,7 +226,7 @@ const STATIONS=[
  {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#899b45',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
 ];
 const KEY='ida-erinnerungen-draft-v2-five';const FINAL=STATIONS.map(s=>s.syllable).join('');const $=id=>document.getElementById(id);const normalize=s=>s.trim().toLocaleLowerCase('de-DE').normalize('NFC');
-let unlocked=new Set(),finished=false,selected=0,pendingUnlock=null,regionBurst=null;
+let unlocked=new Set(),finished=false,selected=0,pendingUnlock=null,regionBurst=null; const revealTimes=new Map();
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){unlocked=new Set((saved.unlocked||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<STATIONS.length));finished=Boolean(saved.finished)&&unlocked.size===STATIONS.length;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({unlocked:[...unlocked],finished}));}catch(e){}}
 const stage=$('stage');let canvas=$('brain'),ctx=null;const hotspots=[];const slots=[];
@@ -291,12 +291,12 @@ function prepareRegions(){
 }
 function paintRegions(){
  if(!originalPixels||!regionLabels)return;
- let state=0;for(const i of unlocked)state|=1<<i;if(state===renderedState)return;renderedState=state;
+ let state=0;for(const i of unlocked)state|=1<<i;const now=performance.now(), animating=!reducedMotion&&[...revealTimes.values()].some(v=>now-v<2700);if(state===renderedState&&!animating&&renderedState!==-1&&!paintRegions.wasAnimating)return;paintRegions.wasAnimating=animating;renderedState=state;
  const source=originalPixels.data,out=regionCtx.createImageData(maskWidth,maskHeight),mask=maskCtx.createImageData(maskWidth,maskHeight),dst=out.data,m=mask.data;
  for(let p=0,j=0;p<source.length;p+=4,j++){
   const alpha=source[p+3],region=regionLabels[j],isOpen=region<5&&(state&(1<<region));
   if(!alpha)continue;
-  if(isOpen){dst[p]=source[p];dst[p+1]=source[p+1];dst[p+2]=source[p+2];m[p]=m[p+1]=m[p+2]=255;m[p+3]=alpha;}
+  if(isOpen){const start=revealTimes.get(region),elapsed=start===undefined||reducedMotion?1:Math.min(1,(now-start)/2700);const x=(j%maskWidth)/maskWidth,y=Math.floor(j/maskWidth)/maskHeight;const cx=.5,cy=region===4?.76:region===0||region===3?.28:.49;const dx=x-cx,dy=y-cy;const angle=Math.atan2(dy,dx),dist=Math.hypot(dx,dy);const branch=.045*Math.sin(angle*7+dist*18)+.025*Math.sin(angle*13-dist*24);const front=Math.max(0,Math.min(1,(elapsed*.70-dist+branch)/.15));const k=elapsed>=1?1:front*front*(3-2*front)*Math.min(1,elapsed*5);const gray=source[p]*.2126+source[p+1]*.7152+source[p+2]*.0722;const glow=elapsed<1?Math.sin(k*Math.PI)*24:0;for(let c=0;c<3;c++)dst[p+c]=gray+(source[p+c]-gray)*k+glow;m[p]=m[p+1]=m[p+2]=255;m[p+3]=alpha*k;}
   else{const gray=Math.round(source[p]*.2126+source[p+1]*.7152+source[p+2]*.0722);dst[p]=dst[p+1]=dst[p+2]=gray;}
   dst[p+3]=alpha;
  }
@@ -321,7 +321,7 @@ function drawSignals(t){if(!signal)return;signalSize();signal.setTransform(signa
  for(const a of vertices){if(!unlocked.has(a.region)||!pointInRegion(a))continue;const spark=reducedMotion?.35:Math.pow(.5+.5*Math.sin(t*a.speed+a.phase),5);const strength=.32+spark*.65,rad=1.8+spark*1.9;signal.shadowColor='#ecfeff';signal.shadowBlur=5+spark*12;signal.fillStyle=rgba('#ffffff',strength);signal.beginPath();signal.arc(a.x,a.y,rad,0,Math.PI*2);signal.fill();signal.shadowBlur=0;}
  // Exact active-region alpha mask clips every particle, line and glow to unlocked tissue.
  signal.globalCompositeOperation='destination-in';signal.drawImage(signalMask,0,0,W,H);signal.globalCompositeOperation='source-over';}
-function frame(ms){animationId=0;drawSignals(reducedMotion?0:ms*.001);if(!document.hidden&&!reducedMotion&&unlocked.size&&!finished&&regionLabels)animationId=requestAnimationFrame(frame);}
+function frame(ms){animationId=0;if(!frame.lastPaint||ms-frame.lastPaint>45){paintRegions();frame.lastPaint=ms;}drawSignals(reducedMotion?0:ms*.001);if(!document.hidden&&!reducedMotion&&unlocked.size&&!finished&&regionLabels)animationId=requestAnimationFrame(frame);}
 function draw(){if(modelFailed)fallbackDraw();paintRegions();if(reducedMotion||!unlocked.size||finished||!regionLabels){if(animationId){cancelAnimationFrame(animationId);animationId=0;}drawSignals(0);}else if(!animationId&&!document.hidden)animationId=requestAnimationFrame(frame);}
 modelImage.addEventListener('error',()=>{modelFailed=true;plane.classList.add('model-fallback');ctx=canvas.getContext('2d');fallbackDraw();});
 modelImage.addEventListener('load',prepareRegions);if(modelImage.complete&&modelImage.naturalWidth)prepareRegions();
@@ -340,10 +340,10 @@ function select(i,scroll=false){if(pendingUnlock!==null)return;selected=i;$('pas
 $('mobileBack').addEventListener('click',()=>{$('password').blur();scrollBrain();});
 $('mobileFinal').addEventListener('click',()=>{$('final').scrollIntoView({behavior:scrollBehavior(),block:'start'});});
 function activateRegion(i){
- if(unlocked.has(i))return;pendingUnlock=null;const s=STATIONS[i];unlocked.add(i);save();regionBurst={region:i,start:Date.now()};
+ if(unlocked.has(i))return;pendingUnlock=null;const s=STATIONS[i];unlocked.add(i);revealTimes.set(i,performance.now());save();regionBurst={region:i,start:Date.now()};
  $('feedback').textContent=`Erinnerung wiederhergestellt: ${s.syllable}`;$('feedback').classList.add('good');render();
- const b=hotspots[i];b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
- if(unlocked.size===STATIONS.length){mobileMessage('Alle fünf Erinnerungen sind zurück! Jetzt das finale Lösungswort eingeben.',true);if(!mobileLayout())setTimeout(()=>$('final').scrollIntoView({behavior:scrollBehavior(),block:'nearest'}),350);}
+ const b=hotspots[i];b.classList.remove('flash');
+ if(unlocked.size===STATIONS.length){mobileMessage('Alle fünf Erinnerungen sind zurück! Jetzt das finale Lösungswort eingeben.',true);if(!mobileLayout())setTimeout(()=>$('final').scrollIntoView({behavior:scrollBehavior(),block:'nearest'}),2850);}
  else mobileMessage('Erinnerung freigeschaltet: '+s.syllable+' · Wählt das nächste Feld.',true);
 }
 function revealWhenBrainVisible(i){
@@ -396,7 +396,10 @@ function playMusicMedia(run){
  try{musicMedia.currentTime=0;musicMedia.volume=.9;const result=musicMedia.play();Promise.resolve(result).then(()=>{if(run===musicRun)setMusicControl('Ton stoppen',true);else musicMedia.pause();}).catch(()=>{if(run===musicRun)setMusicControl('Ton abspielen',false);});}
  catch(e){if(run===musicRun)setMusicControl('Ton abspielen',false);}
 }
+let mobileMusicPrimed=false;
+function startMobileMusic(){silenceFinalMusic();mobileMusicPrimed=true;playMusicMedia(musicRun);}
 function scheduleFinalMusic(){
+ if(mobileMusicPrimed){mobileMusicPrimed=false;return;}
  if(typeof musicMedia.play!=='function'&&!AudioCtor)return;
  silenceFinalMusic();const run=musicRun,delay=reducedMotion?0:MUSIC_CUE_SECONDS*1000,target=Date.now()+delay;
  let scheduled=false;
@@ -418,13 +421,13 @@ function scheduleFinalMusic(){
 if(AudioCtor)prefetchFinalMusic();
 musicMedia.addEventListener('ended',()=>{if($('cinema').classList.contains('visible'))setMusicControl('Ton erneut abspielen',false);});
 musicButton.addEventListener('click',()=>{if(musicRunning){silenceFinalMusic();setMusicControl('Ton abspielen',false);}else{silenceFinalMusic();playMusicMedia(musicRun);}});
-$('finalForm').addEventListener('submit',e=>{e.preventDefault();if(unlocked.size!==STATIONS.length||finished)return;if(normalize($('finalWord').value)===normalize(FINAL)){primeFinalMusic();finished=true;save();$('finalFeedback').textContent='';render();if(mobileLayout()){$('finalWord').blur();setTimeout(()=>{if(finished)showCinema();},300);}else showCinema();}else{$('finalFeedback').textContent='Das Passwort stimmt noch nicht. Setzt die Silben von links nach rechts zusammen.';}});
+$('finalForm').addEventListener('submit',e=>{e.preventDefault();if(unlocked.size!==STATIONS.length||finished)return;if(normalize($('finalWord').value)===normalize(FINAL)){if(mobileLayout()||matchMedia('(pointer:coarse)').matches)startMobileMusic();else primeFinalMusic();finished=true;save();$('finalFeedback').textContent='';render();if(mobileLayout()){$('finalWord').blur();setTimeout(()=>{if(finished)showCinema();},300);}else showCinema();}else{$('finalFeedback').textContent='Das Passwort stimmt noch nicht. Setzt die Silben von links nach rechts zusammen.';}});
 function showCinema(){
  // The opening multicolored brain uses the same recolored live model as the completed memory map.
  if(originalPixels&&regionView.toDataURL){try{const img=$('cinemaColor');if(!img.getAttribute('src')?.startsWith('data:image/'))img.setAttribute('src',regionView.toDataURL('image/webp',.94));}catch(e){}}
  const c=$('cinema');c.classList.remove('playing');c.classList.add('visible');c.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';void c.offsetWidth;c.classList.add('playing');c.focus();scheduleFinalMusic();}
 function hideCinema(){silenceFinalMusic();const c=$('cinema');c.classList.remove('playing','visible');c.setAttribute('aria-hidden','true');document.body.style.overflow='';if(finished)$('replay').focus();}
-$('closeCinema').addEventListener('click',hideCinema);$('replay').addEventListener('click',()=>{primeFinalMusic();showCinema();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cinema').classList.contains('visible'))hideCinema();});
-$('reset').addEventListener('click',()=>{if(unlocked.size&& !confirm('Alle freigeschalteten Erinnerungen auf diesem Gerät zurücksetzen?'))return;pendingUnlock=null;regionBurst=null;unlocked.clear();finished=false;mobileMessage('Tippt auf ein Erinnerungsfeld, um es zu öffnen.');try{localStorage.removeItem(KEY)}catch(e){}$('finalWord').value='';$('finalFeedback').textContent='';select(0);});
+$('closeCinema').addEventListener('click',hideCinema);$('replay').addEventListener('click',()=>{if(mobileLayout()||matchMedia('(pointer:coarse)').matches)startMobileMusic();else primeFinalMusic();showCinema();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cinema').classList.contains('visible'))hideCinema();});
+$('reset').addEventListener('click',()=>{if(unlocked.size&& !confirm('Alle freigeschalteten Erinnerungen auf diesem Gerät zurücksetzen?'))return;pendingUnlock=null;regionBurst=null;unlocked.clear();revealTimes.clear();finished=false;mobileMessage('Tippt auf ein Erinnerungsfeld, um es zu öffnen.');try{localStorage.removeItem(KEY)}catch(e){}$('finalWord').value='';$('finalFeedback').textContent='';select(0);});
 select(unlocked.size===STATIONS.length?0:STATIONS.findIndex((_,i)=>!unlocked.has(i)));
 </script></body></html>
