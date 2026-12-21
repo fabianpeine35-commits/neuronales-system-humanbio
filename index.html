@@ -268,12 +268,17 @@ function classifyRegion(r,g,b,x,y){
 }
 // Exchange the two palette hues without moving either anatomical field or changing its geometry.
 function swapRegionColor(r,g,b,region){
- const hex=STATIONS[region].color.slice(1),target=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
- const lum=.2126*r+.7152*g+.0722*b,peak=Math.max(r,g,b),base=.2126*target[0]+.7152*target[1]+.0722*target[2];
- const ratio=(lum*.65+peak*.35)/Math.max(1,base*.65+Math.max(...target)*.35);
- const shade=Math.max(.20,Math.min(1.16,Math.pow(ratio,1.32)));
- const highlight=Math.max(0,(Math.min(r,g,b)-155)/100)*.14;
- return target.map(v=>Math.round(Math.max(0,Math.min(255,(base+(v-base)*1.20)*shade+(255-v)*highlight))));
+ const target=STATIONS[region].color.slice(1).match(/../g).map(v=>parseInt(v,16)/255);
+ const max=Math.max(r,g,b)/255,min=Math.min(r,g,b)/255;
+ const hi=Math.max(...target),lo=Math.min(...target),d=hi-lo;
+ let h=hi===target[0]?((target[1]-target[2])/d+6)%6:hi===target[1]?(target[2]-target[0])/d+2:(target[0]-target[1])/d+4;
+ const value=Math.min(1,Math.pow(max,.98)*(.94+.06*hi));
+ const sat=Math.min(.96,(d/hi)*1.24+.07);
+ // Retain original specular highlights, dark folds and local surface texture.
+ const spec=Math.min(.82,Math.pow(Math.max(0,(min-.30)/.70),1.35));
+ const c=value*sat*(1-spec),x=c*(1-Math.abs(h%2-1)),m=value-c;
+ const rgb=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];
+ return rgb.map(v=>Math.round(255*Math.min(1,v+m)));
 }
 function prepareRegions(){
  if(!regionCtx||!maskCtx||!modelImage.naturalWidth||!modelImage.naturalHeight||originalPixels)return;
