@@ -219,10 +219,10 @@ main{max-width:1180px;padding-top:30px}
 // EXPERIMENTE: Hier die Test-Lösungswörter durch die endgültigen Wörter ersetzen.
 // Die Reihenfolge in diesem Array bestimmt die Position der Silben, nicht die Spielreihenfolge.
 const STATIONS=[
- {name:'Aktionspotenzial',short:'Aktionspotenzial',word:'Depolarisation',aliases:['Depolarisierung'],syllable:'NEURO',color:'#5ab2ff',context:'Idas Hand zieht sich von der heißen Herdplatte zurück. Findet das Lösungswort aus dem Experiment.',x:215,y:164},
+ {name:'Aktionspotenzial',short:'Aktionspotenzial',word:'Depolarisation',aliases:['Depolarisierung'],syllable:'NEURO',color:'#ff7e9c',context:'Idas Hand zieht sich von der heißen Herdplatte zurück. Findet das Lösungswort aus dem Experiment.',x:215,y:164},
  {name:'Erregungsleitung',short:'Erregungsleitung',word:'Myelin',aliases:[],syllable:'PLAS',color:'#ffba68',context:'Wie werden Informationen durch Idas Nervensystem weitergeleitet? Gebt euer Lösungswort ein.',x:205,y:345},
- {name:'Arbeitsgedächtnis',short:'Arbeitsgedächtnis',word:'Wiederholung',aliases:[],syllable:'TI',color:'#ff7e9c',context:'Ida versucht, sich die Informationen aus einem Podcast zu merken. Welches Lösungswort habt ihr ermittelt?',x:435,y:345},
- {name:'Motorik',short:'Motorik',word:'Koordination',aliases:[],syllable:'ZI',color:'#ae87ff',context:'Ida lernt, ungewohnte Bewegungen zu steuern. Gebt das Lösungswort eures Versuchs ein.',x:425,y:164},
+ {name:'Arbeitsgedächtnis',short:'Arbeitsgedächtnis',word:'Wiederholung',aliases:[],syllable:'TI',color:'#ae87ff',context:'Ida versucht, sich die Informationen aus einem Podcast zu merken. Welches Lösungswort habt ihr ermittelt?',x:435,y:345},
+ {name:'Motorik',short:'Motorik',word:'Koordination',aliases:[],syllable:'ZI',color:'#5ab2ff',context:'Ida lernt, ungewohnte Bewegungen zu steuern. Gebt das Lösungswort eures Versuchs ein.',x:425,y:164},
  {name:'Reflexe I & II',short:'Reflexe I & II',word:'Reflexbogen',aliases:[],syllable:'TÄT',color:'#899b45',context:'Ida möchte verstehen, warum sich ihr Bein unwillkürlich bewegt und wie Reflexe ablaufen. Gebt euer Lösungswort ein.',x:320,y:515}
 ];
 let groupName='';try{groupName=localStorage.getItem('ida-group-v2')||'';}catch(e){}if(!["Gruppe Axon","Gruppe Axonhügel","Gruppe Dendriten","Gruppe Synapse","Gruppe Ranvier-Schnürringe","Gruppe test"].includes(groupName))groupName='';let KEY='ida-progress-v3-'+groupName;let startedAt=null,completedAt=null,attempts=0,stationTimes={};const FINAL=STATIONS.map(s=>s.syllable).join('');const $=id=>document.getElementById(id);const normalize=s=>s.trim().toLocaleLowerCase('de-DE').normalize('NFC');
@@ -268,12 +268,12 @@ function classifyRegion(r,g,b,x,y){
 }
 // Exchange the two palette hues without moving either anatomical field or changing its geometry.
 function swapRegionColor(r,g,b,region){
- if(region!==1&&region!==3&&region!==4)return [r,g,b];let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return [r,g,b];
+ let max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return [r,g,b];
  let hue=max===r?60*((g-b)/d):max===g?60*((b-r)/d+2):60*((r-g)/d+4);
  if(region===4){
   // Muted olive, matching the original region silhouette and retaining 3D shading.
   if(hue<0)hue+=360;hue=72+(hue-150)*.35;max*=.90;d*=.73;min=Math.max(0,max-d);
- }else hue=(hue+(region===1?110:250)+360)%360;
+ }else hue=(hue+([128,110,101,186][region])+360)%360;
  const k=hue/60,x=d*(1-Math.abs(k%2-1));let rr=0,gg=0,bb=0;
  if(k<1){rr=d;gg=x;}else if(k<2){rr=x;gg=d;}else if(k<3){gg=d;bb=x;}else if(k<4){gg=x;bb=d;}else if(k<5){rr=x;bb=d;}else{rr=d;bb=x;}
  return [Math.round(rr+min),Math.round(gg+min),Math.round(bb+min)];
@@ -287,7 +287,7 @@ function prepareRegions(){
  regionLabels=new Uint8Array(maskWidth*maskHeight);regionLabels.fill(255);
  const a=originalPixels.data;for(let p=0,j=0;p<a.length;p+=4,j++)if(a[p+3]){
   const region=classifyRegion(a[p],a[p+1],a[p+2],(j%maskWidth)/maskWidth,Math.floor(j/maskWidth)/maskHeight);regionLabels[j]=region;
-  if(region===1||region===3||region===4){const rgb=swapRegionColor(a[p],a[p+1],a[p+2],region);a[p]=rgb[0];a[p+1]=rgb[1];a[p+2]=rgb[2];}
+  {const rgb=swapRegionColor(a[p],a[p+1],a[p+2],region);a[p]=rgb[0];a[p+1]=rgb[1];a[p+2]=rgb[2];}
  }
  diffusionMap=new Float32Array(regionLabels.length);const maxima=[0,0,0,0,0];for(let j=0;j<regionLabels.length;j++){const i=regionLabels[j];if(i>4)continue;const x=(j%maskWidth)/maskWidth,y=Math.floor(j/maskWidth)/maskHeight;const dx=x-.5,dy=y-(i===4?.76:i===0||i===3?.28:.49);const d=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);const v=Math.max(0,d*(1+.23*Math.sin(angle*9+d*28)+.12*Math.sin(angle*17-d*35)));diffusionMap[j]=v;maxima[i]=Math.max(maxima[i],v);}for(let j=0;j<regionLabels.length;j++){const i=regionLabels[j];if(i<5)diffusionMap[j]/=maxima[i]||1;} renderedState=-1;paintRegions();plane.classList.add('regions-ready');draw();
  }catch(e){originalPixels=null;regionLabels=null;console.warn('Region rendering unavailable',e);}
